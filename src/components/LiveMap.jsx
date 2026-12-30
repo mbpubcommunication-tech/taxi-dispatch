@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { MapContainer, TileLayer, AttributionControl, Marker, Polyline, Tooltip, CircleMarker, useMap } from 'react-leaflet';
 import L from 'leaflet';
 
@@ -23,13 +23,20 @@ function Fit({ points, fitKey }) {
 }
 
 /** drivers [{uid,name,lat,lng,kind,label}], points [{lat,lng,kind}], lines [{from,to,color}], track [{lat,lng}], marks [{lat,lng,warn,label}] */
+// Fond de carte : OpenStreetMap ; si ses serveurs refusent (fichier ouvert en local, sans adresse de site), fond CARTO
+const OSM = { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' };
+const CARTO = { url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', subdomains: 'abcd', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>' };
+let useCarto = typeof location !== 'undefined' && location.protocol === 'file:';
+
 export default function LiveMap({ drivers = [], points = [], me, lines = [], track = [], marks = [], fitKey, className = '' }) {
+  const [carto, setCarto] = useState(useCarto);
+  const tiles = carto ? CARTO : OSM;
   const fitPoints = useMemo(() => [...points, ...(me ? [me] : []), ...(points.length && track.length ? track : drivers)], [points, me, drivers, track]);
   return (
     <MapContainer className={`live-map ${className}`} center={[48.8566, 2.3522]} zoom={11} zoomControl={false} attributionControl={false}>
       <AttributionControl prefix={false} />
-      <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19}
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' />
+      <TileLayer key={tiles.url} url={tiles.url} subdomains={tiles.subdomains || 'abc'} attribution={tiles.attribution} maxZoom={19}
+        eventHandlers={{ tileerror: () => { if (!carto) { useCarto = true; setCarto(true); } } }} />
       <Fit points={fitPoints} fitKey={fitKey ?? fitPoints.length} />
       {lines.map((l, i) => (
         <Polyline key={i} positions={[[l.from.lat, l.from.lng], [l.to.lat, l.to.lng]]} pathOptions={{ color: l.color || '#5b6168', weight: 4, dashArray: '8 10' }} />
