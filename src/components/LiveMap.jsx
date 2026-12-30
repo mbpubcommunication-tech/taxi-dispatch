@@ -26,7 +26,7 @@ function Fit({ points, fitKey }) {
 // Fond de carte : OpenStreetMap ; si ses serveurs refusent (fichier ouvert en local, sans adresse de site), fond CARTO
 const OSM = { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' };
 const CARTO = { url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', subdomains: 'abcd', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>' };
-let useCarto = typeof location !== 'undefined' && location.protocol === 'file:';
+let useCarto = !!import.meta.env.VITE_DEMO || (typeof location !== 'undefined' && !/^https?:$/.test(location.protocol));
 
 export default function LiveMap({ drivers = [], points = [], me, lines = [], track = [], marks = [], fitKey, className = '' }) {
   const [carto, setCarto] = useState(useCarto);
