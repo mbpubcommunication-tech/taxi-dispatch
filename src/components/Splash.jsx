@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import van from '../assets/van.webp';
+import vanR from '../assets/van-r.webp';
 
 // Animation d'ouverture : le van arrive sur fond rouge, s'approche, le nom apparaît, puis il repart.
 const KEY = 'dispatcherSplash';
-const DURATION = 3400;
+const DURATION = 6400;
 
 export default function Splash() {
   const [show, setShow] = useState(() => {
@@ -24,11 +25,8 @@ export default function Splash() {
   if (!show) return null;
   return (
     <div className={`splash ${out ? 'out' : ''}`} onClick={() => setShow(false)} aria-hidden="true">
-      <div className="sp-road" />
-      <div className="sp-car">
-        <div className="sp-shadow" />
-        <img src={van} alt="" draggable="false" />
-      </div>
+      <div className="sp-car sp-a"><div className="sp-shadow" /><img src={vanR} alt="" draggable="false" /></div>
+      <div className="sp-car sp-d"><div className="sp-shadow" /><img src={van} alt="" draggable="false" /></div>
       <div className="sp-name">dispatcher<span>.</span></div>
       <div className="sp-tag">Taxi &amp; VTC</div>
     </div>

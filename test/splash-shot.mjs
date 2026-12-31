@@ -8,6 +8,6 @@ for (const [w, h, tag] of [[390, 844, 'm'], [1280, 760, 'd']]) {
   p.on('request', (r) => (r.url().startsWith('http://localhost') ? r.continue() : r.respond({ status: 404, body: '' })));
   await p.goto('http://localhost:5191/', { waitUntil: 'domcontentloaded' });
   const t0 = Date.now();
-  for (const t of [150, 700, 1300, 1900, 2500, 3100]) { await new Promise((r) => setTimeout(r, Math.max(0, t - (Date.now() - t0)))); await p.screenshot({ path: `/tmp/sp-${tag}-${t}.png` }); }
+  for (const t of [400, 1200, 1900, 2400, 3200, 3900, 4600, 5200, 5900]) { await new Promise((r) => setTimeout(r, Math.max(0, t - (Date.now() - t0)))); await p.screenshot({ path: `/tmp/sp-${tag}-${t}.png` }); }
 }
 await b.close();
