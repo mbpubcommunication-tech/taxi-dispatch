@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox'] });
+const p = await (await b.createBrowserContext()).newPage();
+await p.setViewport({ width: 390, height: 844, isMobile: true });
+await p.evaluateOnNewDocument(() => { window.androidBridge = { postMessage: (m) => console.log('BRIDGE', String(m).slice(0, 120)) }; });
+p.on('console', (m) => console.log('LOG', m.text().slice(0, 200)));
+p.on('pageerror', (e) => console.log('ERR', e.message));
+await p.goto('http://localhost:5190/');
+await new Promise((r) => setTimeout(r, 4000));
+console.log((await p.evaluate(() => document.body.innerText)).slice(0, 300));
+await b.close();

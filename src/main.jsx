@@ -1,3 +1,4 @@
+import './polyfills';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource/inter/400.css';
@@ -11,4 +12,19 @@ import './styles.css';
 import App from './App';
 import { ConfirmHost } from './components/Confirm';
 
-createRoot(document.getElementById('root')).render(<><App /><ConfirmHost /></>);
+class ErrorBoundary extends React.Component {
+  state = { err: null };
+  static getDerivedStateFromError(err) { return { err }; }
+  render() {
+    if (!this.state.err) return this.props.children;
+    return (
+      <div className="center-col" style={{ minHeight: '100%', justifyContent: 'center', textAlign: 'center' }}>
+        <h2>Un problème est survenu</h2>
+        <pre style={{ whiteSpace: 'pre-wrap', fontSize: 12, maxWidth: 520 }}>{String(this.state.err?.stack || this.state.err).slice(0, 800)}</pre>
+        <button className="btn dark" onClick={() => location.reload()}>Recharger</button>
+      </div>
+    );
+  }
+}
+
+createRoot(document.getElementById('root')).render(<ErrorBoundary><App /><ConfirmHost /></ErrorBoundary>);

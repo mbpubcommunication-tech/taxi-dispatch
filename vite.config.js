@@ -11,6 +11,7 @@ const r = (f) => new URL(f, import.meta.url).pathname;
 
 export default defineConfig({
   base,
+  build: { target: ['es2019', 'chrome79', 'safari13'] },
   resolve: demo ? { alias: { 'firebase/app': r('./demo/app.js'), 'firebase/auth': r('./demo/auth.js'), 'firebase/database': r('./demo/database.js') } } : fake ? { alias: { 'firebase/app': r('./test/fake/app.js'), 'firebase/auth': r('./test/fake/auth.js'), 'firebase/database': r('./test/fake/database.js') } } : {},
   plugins: [
     react(),
