@@ -113,7 +113,7 @@ export default function RideDetail({ org, id, ride, presence, members, busy, set
         <div className="client"><span><b>{client.name || 'Client'}</b> {client.phone && <span className="mut">· {client.phone}</span>}</span>{client.phone && <a className="btn sm" href={`tel:${client.phone}`}>Appeler</a>}</div>
       )}
       {anomalies.length > 0 && (
-        <div className="alert red">⚠ Contrôle GPS : étape « {anomalies.map((s) => TIMELINE_LABEL[s]).join(', ')} » validée à plus de {MAX_DIST_M} m du point prévu.</div>
+        <div className="alert red">Contrôle GPS : étape « {anomalies.map((s) => TIMELINE_LABEL[s]).join(', ')} » validée à plus de {MAX_DIST_M} m du point prévu.</div>
       )}
 
       {ride.status === 'open' && (
@@ -126,7 +126,7 @@ export default function RideDetail({ org, id, ride, presence, members, busy, set
             {rank?.map((d, i) => (
               <div key={d.uid} className={`drow ${i === 0 ? 'best' : ''} ${d.candidate ? 'pending' : ''}`}>
                 <span className="av on">{initials(d.name)}</span>
-                <div className="grow"><b>{d.name}</b><small>{d.car || ''} {d.candidate ? '· ✋ volontaire' : ''}</small></div>
+                <div className="grow"><b>{d.name}</b><small>{d.car || ''} {d.candidate ? '· volontaire' : ''}</small></div>
                 <div style={{ textAlign: 'right' }}><div className="tm">{fmtMin(d.min)}</div><small className="mut">{fmtKm(d.km)}</small></div>
                 <button className="btn sm dark" disabled={busyBtn} onClick={() => assign(d.uid)}>Attribuer</button>
               </div>
@@ -134,7 +134,7 @@ export default function RideDetail({ org, id, ride, presence, members, busy, set
             {candList.map(([uid, c]) => (
               <div key={uid} className="drow pending">
                 <span className="av">{initials(members?.[uid]?.name)}</span>
-                <div className="grow"><b>{members?.[uid]?.name || 'Chauffeur'}</b><small>✋ volontaire · {c.etaMin != null ? fmtMin(c.etaMin) : fmtKm(haversineKm(c, ride.pickup))}</small></div>
+                <div className="grow"><b>{members?.[uid]?.name || 'Chauffeur'}</b><small>Volontaire · {c.etaMin != null ? fmtMin(c.etaMin) : fmtKm(haversineKm(c, ride.pickup))}</small></div>
                 <button className="btn sm dark" disabled={busyBtn || !members?.[uid]?.approved} onClick={() => assign(uid)}>Attribuer</button>
               </div>
             ))}
@@ -159,7 +159,7 @@ export default function RideDetail({ org, id, ride, presence, members, busy, set
               const bad = pos?.dist > MAX_DIST_M;
               return (
                 <li key={k} className={`${t ? 'done' : ''} ${bad ? 'bad' : ''}`}>
-                  <span>{TIMELINE_LABEL[k]}{pos && STEP_TARGET[k] && <em className={bad ? 'bad' : 'ok'}>{bad ? '⚠ ' : '✓ '}GPS à {fmtKm(pos.dist / 1000)} {TARGET_LABEL[STEP_TARGET[k]]}</em>}</span>
+                  <span>{TIMELINE_LABEL[k]}{pos && STEP_TARGET[k] && <em className={bad ? 'bad' : 'ok'}>{bad ? 'Alerte · ' : ''}GPS à {fmtKm(pos.dist / 1000)} {TARGET_LABEL[STEP_TARGET[k]]}</em>}</span>
                   <span>{t ? fmtTime(t) : ''}</span>
                 </li>
               );

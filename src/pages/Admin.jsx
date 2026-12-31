@@ -66,8 +66,8 @@ export default function Admin({ s, route }) {
       if (fresh.length) {
         const gps = fresh.find((k) => k.startsWith('g:'));
         alertBeep(!!gps);
-        if (gps) { const [, rid, st] = gps.split(':'); localNotify('⚠ Alerte GPS', `${rides[rid]?.assignedName} : « ${TIMELINE_LABEL[st]} » loin du point prévu`); }
-        else if (fresh.some((k) => k.startsWith('c:'))) localNotify('✋ Chauffeur volontaire', 'Un chauffeur accepte une course');
+        if (gps) { const [, rid, st] = gps.split(':'); localNotify('Alerte GPS', `${rides[rid]?.assignedName} : « ${TIMELINE_LABEL[st]} » loin du point prévu`); }
+        else if (fresh.some((k) => k.startsWith('c:'))) localNotify('Chauffeur volontaire', 'Un chauffeur accepte une course');
         else localNotify('Nouvelle inscription', 'Un chauffeur attend votre validation');
       }
     }
@@ -126,8 +126,8 @@ export default function Admin({ s, route }) {
                       <div className="top">
                         <span className="badge" style={{ '--c': STATUS[r.status].color }}>{STATUS[r.status].short}</span>
                         {r.mode === 'auto' && r.status === 'open' && <span className="tag">Auto</span>}
-                        {nc > 0 && <span className="tag red">✋ {nc}</span>}
-                        {al > 0 && <span className="tag red">⚠ GPS</span>}
+                        {nc > 0 && <span className="tag red">{nc} volontaire{nc > 1 ? 's' : ''}</span>}
+                        {al > 0 && <span className="tag red">Alerte GPS</span>}
                         <span className="price">{fmtEur(r.price)}</span>
                       </div>
                       <Route ride={r} />

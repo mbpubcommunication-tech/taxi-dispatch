@@ -79,7 +79,7 @@ export function History({ rides, members, onOpen }) {
     <div className="pad">
       <div className="head"><h3>Historique</h3><span className="pill">{list.length}</span></div>
       <div className="chips">
-        {[['all', 'Toutes'], ['dropped', 'Terminées'], ['cancelled', 'Annulées'], ['alert', '⚠ Alertes GPS']].map(([k, l]) => (
+        {[['all', 'Toutes'], ['dropped', 'Terminées'], ['cancelled', 'Annulées'], ['alert', 'Alertes GPS']].map(([k, l]) => (
           <button key={k} className={f === k ? 'on' : ''} onClick={() => setF(k)}>{l}</button>
         ))}
       </div>
@@ -87,7 +87,7 @@ export function History({ rides, members, onOpen }) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {list.map(([id, r]) => (
           <button key={id} className="rcard" onClick={() => onOpen(id)}>
-            <div className="top"><span className="badge" style={{ '--c': STATUS[r.status].color }}>{STATUS[r.status].short}</span>{stepAnomalies(r).length > 0 && <span className="tag red">⚠ GPS</span>}<span className="price">{fmtEur(r.price)}</span></div>
+            <div className="top"><span className="badge" style={{ '--c': STATUS[r.status].color }}>{STATUS[r.status].short}</span>{stepAnomalies(r).length > 0 && <span className="tag red">Alerte GPS</span>}<span className="price">{fmtEur(r.price)}</span></div>
             <Route ride={r} />
             <div className="meta"><span>{fmtDate(r.createdAt)}</span>{r.assignedName && <span>{r.assignedName}</span>}{r.assignedTo && !members?.[r.assignedTo] && <span>(retiré)</span>}</div>
           </button>

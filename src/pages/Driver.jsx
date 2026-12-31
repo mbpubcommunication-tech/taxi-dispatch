@@ -164,7 +164,7 @@ function OpenRide({ org, id, ride, pos, mine, online, focus }) {
       {ride.notes && <div className="notes">{ride.notes}</div>}
       {err && <div className="alert error">{err}</div>}
       {mine || done
-        ? <div className="accepted"><span>✋ Vous êtes volontaire. Le dispatcheur choisit.</span></div>
+        ? <div className="accepted"><span>Vous êtes volontaire. Le dispatcheur choisit.</span></div>
         : <button className="btn red block" disabled={busy || !online} onClick={accept}>{online ? "J'accepte la course" : 'Passez en ligne pour accepter'}</button>}
     </div>
   );
@@ -235,7 +235,7 @@ export default function Driver({ s, route }) {
           <span className="k" />{online ? 'En ligne' : 'Hors ligne'}
         </button>
       </header>
-      {(online || activeEntry) && <div className="gps-note">{err || (pos ? `📍 Position partagée avec ${s.orgName} · précision ${pos.accuracy} m` : 'Recherche du GPS…')}</div>}
+      {(online || activeEntry) && <div className="gps-note">{err || (pos ? `Position partagée avec ${s.orgName} · précision ${pos.accuracy} m` : 'Recherche du GPS…')}</div>}
       {!online && !activeEntry && <div className="gps-note" style={{ background: '#e9ecef', color: '#5b6168' }}>Hors ligne : votre position n'est pas partagée.</div>}
       <main className="driver-main">
         {activeEntry ? (

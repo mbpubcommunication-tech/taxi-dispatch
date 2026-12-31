@@ -6,14 +6,14 @@ export const inviteLink = (org) => `${appUrl()}#/rejoindre/${org}`;
 
 export function rideMessage(ride, org, id) {
   return [
-    '🚘 NOUVELLE COURSE TAXI / VTC',
+    '*NOUVELLE COURSE*',
     '',
-    `📍 Départ : ${ride.pickup.short}`,
-    `🏁 Destination : ${ride.dropoff.short}`,
-    `🕐 Heure : ${rideTime(ride.scheduledAt)}`,
-    `💰 Prix : ${ride.price} €`,
+    `*Départ :* ${ride.pickup.short}`,
+    `*Arrivée :* ${ride.dropoff.short}`,
+    `*Heure :* ${rideTime(ride.scheduledAt)}`,
+    `*Prix :* ${ride.price} €${ride.passengers > 1 ? ` · ${ride.passengers} passagers` : ''}`,
     '',
-    'Chauffeurs disponibles : acceptez la course ici :',
+    'Pour accepter la course :',
     rideLink(org, id)
   ].join('\n');
 }

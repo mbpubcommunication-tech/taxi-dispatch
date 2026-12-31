@@ -212,7 +212,7 @@ try {
   ok('dépôt loin de la destination détecté', r.stepPos.dropped.dist > 500);
   ok('trajet GPS enregistré', Object.keys(dump().orgData[orgA].rideTrack?.[rid] || {}).length >= 1);
   await click(A, 'Historique');
-  await hasText(A, '⚠ GPS');
+  await hasText(A, 'Alerte GPS');
   await click(A, 'M. Martin').catch(() => {});
   await A.evaluate(() => document.querySelector('.rcard')?.click());
   await hasText(A, 'Contrôle GPS');
