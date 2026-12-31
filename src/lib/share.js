@@ -1,6 +1,9 @@
 import { rideTime } from './status';
+import { isNative, nativeNotify } from './native';
 
-export const appUrl = () => `${window.location.origin}${window.location.pathname}`;
+const PUBLIC_URL = import.meta.env.VITE_PUBLIC_URL || 'https://mbpubcommunication-tech.github.io/taxi-dispatch/';
+
+export const appUrl = () => (isNative ? PUBLIC_URL : `${window.location.origin}${window.location.pathname}`);
 export const rideLink = (org, id) => `${appUrl()}#/c/${org}/${id}`;
 export const inviteLink = (org) => `${appUrl()}#/rejoindre/${org}`;
 
@@ -62,6 +65,7 @@ export function alertBeep(strong = false) {
   try { navigator.vibrate?.(strong ? [300, 120, 300, 120, 500] : [200, 100, 200]); } catch {}
 }
 export function localNotify(title, body) {
+  if (nativeNotify(title, body)) return;
   try {
     if ('Notification' in window && Notification.permission === 'granted') {
       navigator.serviceWorker?.getRegistration().then((reg) => (reg ? reg.showNotification(title, { body, icon: 'icon-192.png' }) : new Notification(title, { body })));

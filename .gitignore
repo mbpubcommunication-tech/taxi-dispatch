@@ -5,3 +5,5 @@ test/shots/
 dist-demo/
 dist-driver/
 dist-single/
+dist-app/
+android/

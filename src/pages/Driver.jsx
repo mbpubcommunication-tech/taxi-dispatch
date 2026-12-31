@@ -7,6 +7,7 @@ import { useDbValue, useLatest, useNow, go, P } from '../lib/hooks';
 import { STATUS, ACTIVE, NEXT, STEP_TARGET, MAX_DIST_M, TARGET_LABEL, fmtEur, fmtDate, rideTime } from '../lib/status';
 import { haversineKm, eta, fmtKm, fmtMin, wazeUrl, gmapsUrl } from '../lib/geo';
 import { alertBeep, localNotify, unlockAudio } from '../lib/share';
+import { watchPosition, nativeGps, nativeWrite, askNotifications } from '../lib/native';
 import LiveMap from '../components/LiveMap';
 import { errMsg } from './Login';
 import { Route } from './admin/RideDetail';
@@ -24,33 +25,38 @@ function useGps(org, uid, on, trackRide) {
 
   useEffect(() => {
     if (!on) { setPos(null); return; }
-    if (!navigator.geolocation) { setErr("Ce téléphone ne donne pas sa position."); return; }
+    if (!nativeGps && !navigator.geolocation) { setErr("Ce téléphone ne donne pas sa position."); return; }
     setErr('');
-    const id = navigator.geolocation.watchPosition(
-      (g) => {
-        const p = { lat: g.coords.latitude, lng: g.coords.longitude, accuracy: Math.round(g.coords.accuracy || 0) };
-        if (g.coords.heading != null && !Number.isNaN(g.coords.heading)) p.heading = Math.round(g.coords.heading);
-        if (g.coords.speed != null && !Number.isNaN(g.coords.speed)) p.speed = Math.round(g.coords.speed * 3.6);
+    // Sur l'APK : écriture HTTP native, qui continue quand l'application est en arrière-plan
+    const writePresence = (p) => (nativeGps
+      ? nativeWrite('PUT', P(org, 'presence', uid), { online: true, ...p, updatedAt: { '.sv': 'timestamp' } })
+      : set(ref(db, P(org, 'presence', uid)), { online: true, ...p, updatedAt: serverTimestamp() }));
+    const writeTrack = (tr, p) => (nativeGps
+      ? nativeWrite('POST', P(org, 'rideTrack', tr), { lat: p.lat, lng: p.lng, t: { '.sv': 'timestamp' } })
+      : push(ref(db, P(org, 'rideTrack', tr)), { lat: p.lat, lng: p.lng, t: serverTimestamp() }));
+    return watchPosition(
+      (c) => {
+        const p = { lat: c.lat, lng: c.lng, accuracy: Math.round(c.accuracy || 0) };
+        if (c.heading != null && !Number.isNaN(c.heading)) p.heading = Math.round(c.heading);
+        if (c.speed != null && !Number.isNaN(c.speed)) p.speed = Math.round(c.speed * 3.6);
         setPos(p); setErr('');
         const now = Date.now();
         const moved = last.current.p ? haversineKm(last.current.p, p) * 1000 : Infinity;
         if (now - last.current.t > 10000 || moved > 50) {
           last.current = { t: now, p };
-          set(ref(db, P(org, 'presence', uid)), { online: true, ...p, updatedAt: serverTimestamp() }).catch(() => {});
+          writePresence(p).catch(() => {});
         }
         const tr = trackRef.current;
         if (tr) {
           const m = lastTrack.current.p ? haversineKm(lastTrack.current.p, p) * 1000 : Infinity;
           if (now - lastTrack.current.t > 20000 || m > 150) {
             lastTrack.current = { t: now, p };
-            push(ref(db, P(org, 'rideTrack', tr)), { lat: p.lat, lng: p.lng, t: serverTimestamp() }).catch(() => {});
+            writeTrack(tr, p).catch(() => {});
           }
         }
       },
-      (e) => setErr(e.code === 1 ? 'Autorisez la localisation pour ce site dans les réglages du téléphone.' : 'Position GPS indisponible, réessai…'),
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 }
+      (code) => setErr(code === 'denied' ? (nativeGps ? 'Autorisez la localisation « Toujours » pour dispatch. dans les réglages.' : 'Autorisez la localisation pour ce site dans les réglages du téléphone.') : 'Position GPS indisponible, réessai…')
     );
-    return () => navigator.geolocation.clearWatch(id);
   }, [on, org, uid]);
 
   // Écran allumé pendant le service
@@ -216,6 +222,7 @@ export default function Driver({ s, route }) {
 
   async function toggle() {
     unlockAudio();
+    askNotifications();
     if (online) await set(ref(db, P(org, 'presence', uid)), { online: false, updatedAt: serverTimestamp() });
     else {
       try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch {}

@@ -1,0 +1,6 @@
+{
+  "appId": "fr.digibaf.dispatch",
+  "appName": "dispatch.",
+  "webDir": "dist-app",
+  "android": { "useLegacyBridge": true, "backgroundColor": "#f1f3f5" }
+}

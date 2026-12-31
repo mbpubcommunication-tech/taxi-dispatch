@@ -1,0 +1,61 @@
+name: Application Android (APK)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: Projet Android
+        run: |
+          npx vite build --outDir dist-app
+          npx cap add android
+          node native/patch-android.mjs
+        env:
+          BASE_PATH: ./
+      - name: APK démo (chauffeur, sans Firebase)
+        run: |
+          npx vite build --outDir dist-app
+          npx cap sync android
+          (cd android && ./gradlew assembleDebug --no-daemon -q)
+          mkdir -p out && cp android/app/build/outputs/apk/debug/app-debug.apk out/dispatch-chauffeur-demo.apk
+        env:
+          BASE_PATH: ./
+          VITE_DEMO: '1'
+          VITE_DEMO_ROLE: driver
+      - name: APK application réelle
+        run: |
+          npx vite build --outDir dist-app
+          npx cap sync android
+          (cd android && ./gradlew assembleDebug --no-daemon -q)
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/dispatch.apk
+        env:
+          BASE_PATH: ./
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk
+          name: Application Android dispatch.
+          body: |
+            **dispatch-chauffeur-demo.apk** : démonstration chauffeur (courses envoyées automatiquement, GPS simulé).
+            **dispatch.apk** : application réelle (dispatcheur et chauffeurs).
+            Sur le téléphone : télécharger, ouvrir, autoriser « installer des applications inconnues ».
+          files: |
+            out/dispatch-chauffeur-demo.apk
+            out/dispatch.apk
+          make_latest: true

@@ -27,6 +27,17 @@ export const GoBtn = ({ children, ...p }) => (
   <button className="btn go block" {...p}>{children}<span className="arr">{ARR}</span></button>
 );
 
+/** Lit l'identifiant d'espace dans un lien d'invitation collé (…#/rejoindre/<id>) ou un code seul */
+export const parseInvite = (t = '') => { const m = t.trim().match(/rejoindre\/([A-Za-z0-9_-]+)/) || t.trim().match(/^([A-Za-z0-9_-]{6,})$/); return m ? m[1] : null; };
+function InviteField({ value, onChange, name }) {
+  return (
+    <label className="field"><span>Lien d'invitation du dispatcheur</span>
+      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder="Collez le lien reçu sur WhatsApp" />
+      {value && name === null && <small style={{ color: '#b42318' }}>Lien non reconnu.</small>}
+    </label>
+  );
+}
+
 // Si le compte est créé mais le code refusé, l'écran suivant (NoOrg) reprend le formulaire et l'erreur
 let carry = null;
 
@@ -66,10 +77,12 @@ function Hero({ sub }) {
 }
 
 export default function Login({ route, superUid }) {
-  const joinOrgId = route.startsWith('/rejoindre/') ? route.split('/')[2] : null;
+  const linkOrgId = route.startsWith('/rejoindre/') ? route.split('/')[2] : null;
+  const [invite, setInvite] = useState('');
+  const joinOrgId = linkOrgId || parseInvite(invite);
   const wantSuper = route === '/super' && superUid === null;
   const joinName = useDbValue(joinOrgId ? `orgs/${joinOrgId}/name` : null);
-  const initial = wantSuper ? 'super' : joinOrgId ? 'driver' : route === '/creer' ? 'admin' : 'login';
+  const initial = wantSuper ? 'super' : linkOrgId ? 'driver' : route === '/creer' ? 'admin' : 'login';
   const [mode, setMode] = useState(initial);
   const [f, setF] = useState({ email: '', password: '', name: '', phone: '', car: '', plate: '', company: '', license: '' });
   const [err, setErr] = useState('');
@@ -107,13 +120,14 @@ export default function Login({ route, superUid }) {
       <div className="auth-side">
         <div className="auth-card">
           {joinOrgId && joinName && <div className="org-chip">● {joinName}</div>}
-          {joinOrgId && joinName === null && <div className="alert error" style={{ marginBottom: 12 }}>Lien d'invitation invalide. Demandez un nouveau lien au dispatcheur.</div>}
-          {DEMO && mode === 'login' && !joinOrgId && <DemoBox fill={(email) => setF({ ...f, email, password: 'demo123' })} />}
+          {linkOrgId && joinName === null && <div className="alert error" style={{ marginBottom: 12 }}>Lien d'invitation invalide. Demandez un nouveau lien au dispatcheur.</div>}
+          {DEMO && mode === 'login' && !linkOrgId && <DemoBox fill={(email) => setF({ ...f, email, password: 'demo123' })} />}
           <h2>{titles[mode]}</h2>
           {mode === 'driver' && <p className="mut small" style={{ margin: '0 0 12px' }}>Votre compte sera activé quand le dispatcheur l'aura validé.</p>}
           {mode === 'admin' && <p className="mut small" style={{ margin: '0 0 12px' }}>Votre espace est privé : vos chauffeurs et vos courses ne sont visibles que par vous.</p>}
           {mode === 'super' && <p className="mut small" style={{ margin: '0 0 12px' }}>Première installation : ce compte crée les codes de licence pour vos clients.</p>}
           <form className="form" onSubmit={submit}>
+            {mode === 'driver' && !linkOrgId && <InviteField value={invite} onChange={setInvite} name={joinName} />}
             {mode === 'admin' && (
               <>
                 <label className="field"><span>Nom de votre société / groupe</span><input value={f.company} onChange={up('company')} placeholder="Taxi Dupont" required /></label>
@@ -142,10 +156,9 @@ export default function Login({ route, superUid }) {
           </form>
           <div className="auth-links">
             {mode !== 'login' && <button type="button" onClick={() => setMode('login')}>J'ai déjà un compte</button>}
-            {mode === 'login' && joinOrgId && <button type="button" onClick={() => setMode('driver')}>Nouveau chauffeur : créer mon compte</button>}
-            {mode === 'login' && !joinOrgId && <button type="button" onClick={() => setMode('admin')}>Je suis dispatcheur : créer mon espace</button>}
+            {mode === 'login' && <button type="button" onClick={() => setMode('driver')}>Nouveau chauffeur : créer mon compte</button>}
+            {mode === 'login' && !linkOrgId && <button type="button" onClick={() => setMode('admin')}>Je suis dispatcheur : créer mon espace</button>}
             {mode === 'login' && <button type="button" onClick={() => setMode('reset')}>Mot de passe oublié</button>}
-            {mode === 'login' && !joinOrgId && <span className="mut small" style={{ textAlign: 'center' }}>Chauffeur ? Ouvrez le lien d'invitation envoyé par votre dispatcheur.</span>}
           </div>
         </div>
       </div>
@@ -170,9 +183,11 @@ function DemoBox({ fill }) {
 
 /** Compte connecté mais relié à aucun espace : rejoindre via un lien, ou créer son espace. */
 export function NoOrg({ user, route }) {
-  const joinOrgId = route.startsWith('/rejoindre/') ? route.split('/')[2] : null;
+  const linkOrgId = route.startsWith('/rejoindre/') ? route.split('/')[2] : null;
+  const [invite, setInvite] = useState('');
+  const joinOrgId = linkOrgId || parseInvite(invite);
   const joinName = useDbValue(joinOrgId ? `orgs/${joinOrgId}/name` : null);
-  const [mode, setMode] = useState(joinOrgId ? 'driver' : carry || route === '/creer' ? 'admin' : 'choose');
+  const [mode, setMode] = useState(linkOrgId ? 'driver' : carry || route === '/creer' ? 'admin' : 'choose');
   const [f, setF] = useState(carry?.f || { name: '', phone: '', car: '', plate: '', company: '', license: '' });
   const [err, setErr] = useState(carry?.err || '');
   useEffect(() => { carry = null; }, []);
@@ -195,7 +210,7 @@ export function NoOrg({ user, route }) {
           {mode === 'choose' && (
             <>
               <h2>Bienvenue</h2>
-              <p className="mut" style={{ margin: 0 }}>Chauffeur : ouvrez le lien d'invitation envoyé par votre dispatcheur.</p>
+              <button type="button" className="btn red block" onClick={() => setMode('driver')}>Je suis chauffeur : rejoindre mon dispatcheur</button>
               <button type="button" className="btn dark block" onClick={() => setMode('admin')}>Je suis dispatcheur : créer mon espace</button>
             </>
           )}
@@ -203,6 +218,7 @@ export function NoOrg({ user, route }) {
             <>
               {joinName && <div className="org-chip">● {joinName}</div>}
               <h2>Mon profil chauffeur</h2>
+              {!linkOrgId && <InviteField value={invite} onChange={setInvite} name={joinName} />}
               <div className="row2"><label className="field"><span>Nom et prénom</span><input value={f.name} onChange={up('name')} required /></label><label className="field"><span>Téléphone</span><input value={f.phone} onChange={up('phone')} type="tel" required /></label></div>
               <div className="row2"><label className="field"><span>Véhicule</span><input value={f.car} onChange={up('car')} /></label><label className="field"><span>Plaque</span><input value={f.plate} onChange={up('plate')} /></label></div>
               <GoBtn disabled={busy || !joinName}>Rejoindre</GoBtn>
