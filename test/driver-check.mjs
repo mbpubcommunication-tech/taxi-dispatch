@@ -5,6 +5,7 @@ await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, d
 await p.setRequestInterception(true);
 p.on('request', (r) => (r.url().startsWith('file:') || r.url().startsWith('data:') ? r.continue() : r.respond({ status: 404, body: '' })));
 p.on('dialog', (d) => d.accept());
+await p.evaluateOnNewDocument(() => { new MutationObserver(() => document.querySelector('.modal .modal-btns button:last-child')?.click()).observe(document, { childList: true, subtree: true }); });
 p.on('pageerror', (e) => console.log('ERR', e.message));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const txt = () => p.evaluate(() => document.body.innerText);

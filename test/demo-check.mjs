@@ -15,6 +15,7 @@ p.on('request', (r) => {
   r.respond({ status: 404, body: '' });
 });
 p.on('dialog', (d) => d.accept());
+await p.evaluateOnNewDocument(() => { new MutationObserver(() => document.querySelector('.modal .modal-btns button:last-child')?.click()).observe(document, { childList: true, subtree: true }); });
 p.on('pageerror', (e) => console.log('ERR', e.message));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const click = async (t) => { await p.evaluate((t) => [...document.querySelectorAll('button')].find((b) => b.innerText.trim().startsWith(t) && !b.disabled).click(), t); };

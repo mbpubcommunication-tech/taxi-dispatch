@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ask } from '../../components/Confirm';
 import { ref, update, set } from 'firebase/database';
 import { db } from '../../firebase';
 import { P } from '../../lib/hooks';
@@ -24,7 +25,7 @@ export function Drivers({ org, orgName, members, presence, busy, rides, now }) {
   const done = (uid) => Object.values(rides || {}).filter((r) => r.assignedTo === uid && r.status === 'dropped').length;
   const run = (fn) => { setErr(''); fn().catch((e) => setErr(errMsg(e))); };
   const approve = (uid, v) => run(() => update(ref(db, P(org, 'members', uid)), { approved: v }));
-  const removeDriver = (uid, name) => confirm(`Retirer ${name} de votre équipe ? Il ne verra plus vos courses.`) &&
+  const removeDriver = async (uid, name) => (await ask({ title: `Retirer ${name} de votre équipe ?`, text: 'Il ne verra plus vos courses.', ok: 'Retirer' })) &&
     run(() => update(ref(db), { [P(org, 'members', uid)]: null, [P(org, 'presence', uid)]: null, [`userOrg/${uid}`]: null }));
   const msg = `Rejoignez les chauffeurs de ${orgName} sur dispatch. :\n${inviteLink(org)}\nCréez votre compte, je le valide ensuite.`;
 

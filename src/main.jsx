@@ -9,5 +9,6 @@ import '@fontsource/inter-tight/800.css';
 import 'leaflet/dist/leaflet.css';
 import './styles.css';
 import App from './App';
+import { ConfirmHost } from './components/Confirm';
 
-createRoot(document.getElementById('root')).render(<App />);
+createRoot(document.getElementById('root')).render(<><App /><ConfirmHost /></>);

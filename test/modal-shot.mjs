@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox'] });
+const p = await (await b.createBrowserContext()).newPage();
+await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+await p.setRequestInterception(true);
+p.on('request', (r) => (r.url().startsWith('file:') || r.url().startsWith('data:') ? r.continue() : r.respond({ status: 404, body: '' })));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const until = async (t) => { for (let i = 0; i < 100; i++) { if ((await p.evaluate(() => document.body.innerText)).includes(t)) return; await sleep(300); } throw new Error(t); };
+const click = (t) => p.evaluate((t) => [...document.querySelectorAll('button')].find((b) => b.innerText.trim().startsWith(t) && !b.disabled).click(), t);
+await p.goto('file:///mnt/user-data/outputs/dispatch-chauffeur-test.html');
+await until('Hors ligne'); await click('Hors ligne'); await until("J'accepte"); await click("J'accepte");
+await until('Je pars'); await click('Je pars'); await until('Je suis arrivé'); await sleep(500); await click('Je suis arrivé');
+await sleep(800); await p.screenshot({ path: '/tmp/modal.png' }); await b.close();

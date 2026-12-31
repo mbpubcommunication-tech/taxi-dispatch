@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ask } from '../components/Confirm';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from 'firebase/auth';
 import { ref, set, update, push, serverTimestamp } from 'firebase/database';
 import { auth, db, DEMO } from '../firebase';
@@ -160,7 +161,7 @@ function DemoBox({ fill }) {
       <div className="share-btns">
         <button type="button" className="btn sm red" onClick={() => fill('admin@demo.fr')}>Dispatcheur</button>
         <button type="button" className="btn sm" onClick={() => fill('chauffeur@demo.fr')}>Chauffeur</button>
-        <button type="button" className="btn sm ghost" style={{ color: '#fff' }} onClick={() => confirm('Remettre la démo à zéro ?') && window.resetDemo?.()}>Réinitialiser</button>
+        <button type="button" className="btn sm ghost" style={{ color: '#fff' }} onClick={() => ask({ title: 'Remettre la démo à zéro ?', text: 'Toutes les courses de démonstration seront effacées.', ok: 'Réinitialiser' }).then((ok) => ok && window.resetDemo?.())}>Réinitialiser</button>
       </div>
       <span className="small" style={{ opacity: 0.7 }}>Astuce : ouvrez le dispatcheur et le chauffeur dans deux onglets. Code de licence d'essai : DEMO-ESSAI</span>
     </div>

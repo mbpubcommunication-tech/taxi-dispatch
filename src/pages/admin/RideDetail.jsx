@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ask } from '../../components/Confirm';
 import { ref, update, serverTimestamp } from 'firebase/database';
 import { db } from '../../firebase';
 import { P, useDbValue } from '../../lib/hooks';
@@ -85,8 +86,8 @@ export default function RideDetail({ org, id, ride, presence, members, busy, set
   const anomalies = stepAnomalies(ride);
   const run = async (fn) => { setErr(''); setBusyBtn(true); try { await fn(); } catch (e) { setErr(errMsg(e)); } setBusyBtn(false); };
   const assign = (uid) => run(() => assignRide(org, id, uid, members?.[uid]?.name || 'Chauffeur'));
-  const cancel = () => confirm('Annuler cette course ?') && run(() => update(ref(db, P(org, 'rides', id)), { status: 'cancelled', cancelledAt: serverTimestamp() }));
-  const unassign = () => confirm(`Retirer la course à ${ride.assignedName} et la remettre en attente ?`) && run(async () => {
+  const cancel = async () => (await ask({ title: 'Annuler cette course ?', ok: 'Annuler la course', cancel: 'Retour' })) && run(() => update(ref(db, P(org, 'rides', id)), { status: 'cancelled', cancelledAt: serverTimestamp() }));
+  const unassign = async () => (await ask({ title: `Retirer la course à ${ride.assignedName} ?`, text: 'Elle sera remise en attente pour un autre chauffeur.', ok: 'Retirer' })) && run(async () => {
     const r = P(org, 'rides', id);
     await update(ref(db), {
       [`${r}/status`]: 'open', [`${r}/assignedTo`]: null, [`${r}/assignedName`]: null, [`${r}/assignedAt`]: null,

@@ -31,6 +31,7 @@ async function openUser(name, { mobile = false, geo } = {}) {
   await page.setViewport(mobile ? { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { width: 1366, height: 820 });
   if (geo) await page.setGeolocation({ ...geo, accuracy: 12 });
   page.on('dialog', (d) => d.accept());
+await page.evaluateOnNewDocument(() => { new MutationObserver(() => document.querySelector('.modal .modal-btns button:last-child')?.click()).observe(document, { childList: true, subtree: true }); });
   page.on('pageerror', (e) => console.log(`  [${name}] erreur page:`, e.message));
   page.name = name;
   return page;

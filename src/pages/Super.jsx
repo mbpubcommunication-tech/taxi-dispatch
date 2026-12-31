@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ask } from '../components/Confirm';
 import { ref, set, update, remove, serverTimestamp } from 'firebase/database';
 import { signOut } from 'firebase/auth';
 import { auth, db } from '../firebase';
@@ -74,7 +75,7 @@ export default function Super({ user, superUid }) {
                   <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                     {!l.usedBy && <button className="btn sm" onClick={() => copy(code)}>{copied === code ? 'Copié' : 'Copier le message'}</button>}{' '}
                     {!l.usedBy && <a className="btn sm wa" href={whatsappShare(msg(code))} target="_blank" rel="noreferrer">WhatsApp</a>}{' '}
-                    {!l.usedBy && <button className="btn sm danger" onClick={() => confirm(`Supprimer le code ${code} ?`) && remove(ref(db, `licenses/${code}`))}>Supprimer</button>}
+                    {!l.usedBy && <button className="btn sm danger" onClick={() => ask({ title: `Supprimer le code ${code} ?`, ok: 'Supprimer' }).then((ok) => ok && remove(ref(db, `licenses/${code}`)))}>Supprimer</button>}
                   </td>
                 </tr>
               ))}
@@ -95,7 +96,7 @@ export default function Super({ user, superUid }) {
                   <td className="hide-m mut">{fmtDate(o.createdAt)}</td>
                   <td>{o.active ? <span className="badge" style={{ '--c': '#14833f' }}>Actif</span> : <span className="badge" style={{ '--c': '#b42318' }}>Suspendu</span>}</td>
                   <td style={{ textAlign: 'right' }}>
-                    <button className={`btn sm ${o.active ? 'danger' : 'dark'}`} onClick={() => (!o.active || confirm(`Suspendre ${o.name} ? Son espace sera bloqué jusqu'à réactivation.`)) && update(ref(db, `orgs/${id}`), { active: !o.active })}>
+                    <button className={`btn sm ${o.active ? 'danger' : 'dark'}`} onClick={async () => (!o.active || (await ask({ title: `Suspendre ${o.name} ?`, text: "Son espace (dispatcheur et chauffeurs) sera bloqué jusqu'à réactivation.", ok: 'Suspendre' }))) && update(ref(db, `orgs/${id}`), { active: !o.active })}>
                       {o.active ? 'Suspendre' : 'Réactiver'}
                     </button>
                   </td>

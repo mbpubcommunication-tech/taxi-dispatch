@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ask } from '../components/Confirm';
 import { signOut } from 'firebase/auth';
 import { ref, set, get, update, push, serverTimestamp } from 'firebase/database';
 import { auth, db } from '../firebase';
@@ -90,8 +91,8 @@ function ActiveRide({ org, id, ride, pos }) {
       try { p = await currentPosition(); } catch { p = pos ? { lat: pos.lat, lng: pos.lng, acc: pos.accuracy || 0 } : null; }
       const tk = STEP_TARGET[next.to];
       const dist = p && tk ? Math.round(haversineKm(p, ride[tk]) * 1000) : null;
-      if (tk && !p) { if (!confirm("Position GPS introuvable. Valider quand même ? Le dispatcheur sera prévenu.")) { setBusy(false); return; } }
-      if (dist != null && dist > MAX_DIST_M && !confirm(`Vous êtes à ${fmtKm(dist / 1000)} ${TARGET_LABEL[tk]}. Valider quand même ? Le dispatcheur verra une alerte.`)) { setBusy(false); return; }
+      if (tk && !p && !(await ask({ big: 'GPS introuvable', title: 'Valider sans position ?', text: 'Le dispatcheur verra une alerte sur cette course.', ok: 'Valider quand même', cancel: 'Annuler' }))) { setBusy(false); return; }
+      if (dist != null && dist > MAX_DIST_M && !(await ask({ big: <>{fmtKm(dist / 1000)}<small>{tk === 'dropoff' ? 'de la destination' : 'du client'}</small></>, title: tk === 'dropoff' ? "Vous n'êtes pas à destination" : "Vous n'êtes pas chez le client", text: "Si vous validez maintenant, le dispatcheur verra une alerte GPS sur cette course.", ok: 'Valider quand même', cancel: 'Attendre' }))) { setBusy(false); return; }
       const r = P(org, 'rides', id);
       const up = { [`${r}/status`]: next.to, [`${r}/timeline/${next.to}`]: serverTimestamp() };
       if (p) up[`${r}/stepPos/${next.to}`] = { lat: p.lat, lng: p.lng, acc: p.acc, ...(dist != null ? { dist } : {}) };
