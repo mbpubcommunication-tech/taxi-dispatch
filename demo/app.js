@@ -1,4 +1,5 @@
 // Mode démo : tout fonctionne dans le navigateur (aucun compte Firebase nécessaire)
+import './gps.js';
 import './sim.js';
 
 // Sans internet (ou si le service d'adresses est bloqué), la démo propose des lieux connus de Paris

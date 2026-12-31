@@ -5,7 +5,7 @@ import { auth, db } from '../firebase';
 import { useDbValue, useLatest, useNow, go, P } from '../lib/hooks';
 import { STATUS, ACTIVE, NEXT, STEP_TARGET, MAX_DIST_M, TARGET_LABEL, fmtEur, fmtDate, rideTime } from '../lib/status';
 import { haversineKm, eta, fmtKm, fmtMin, wazeUrl, gmapsUrl } from '../lib/geo';
-import { alertBeep, localNotify } from '../lib/share';
+import { alertBeep, localNotify, unlockAudio } from '../lib/share';
 import LiveMap from '../components/LiveMap';
 import { errMsg } from './Login';
 import { Route } from './admin/RideDetail';
@@ -214,6 +214,7 @@ export default function Driver({ s, route }) {
   }, [rides]);
 
   async function toggle() {
+    unlockAudio();
     if (online) await set(ref(db, P(org, 'presence', uid)), { online: false, updatedAt: serverTimestamp() });
     else {
       try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch {}

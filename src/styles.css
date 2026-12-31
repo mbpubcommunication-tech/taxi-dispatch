@@ -204,3 +204,4 @@ textarea { min-height: 70px; }
   .tbl .hide-m { display: none; }
 }
 .leaflet-tile-pane { filter: grayscale(1) contrast(.92) brightness(1.06); }
+.leaflet-control-attribution { font-size: 9px !important; opacity: .75; }

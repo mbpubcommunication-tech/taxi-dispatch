@@ -26,7 +26,7 @@ function Fit({ points, fitKey }) {
 // Fond de carte : OpenStreetMap sur le site en ligne ; Esri pour la démo et les fichiers ouverts en local
 // (OpenStreetMap et CARTO refusent les pages qui ne viennent pas d'un site internet)
 const OSM = { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' };
-const CARTO = { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', attribution: 'Fond de carte &copy; Esri, HERE, Garmin, &copy; contributeurs OpenStreetMap' };
+const CARTO = { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', attribution: '&copy; Esri · &copy; OpenStreetMap' };
 let useCarto = !!import.meta.env.VITE_DEMO || (typeof location !== 'undefined' && !/^https?:$/.test(location.protocol));
 
 export default function LiveMap({ drivers = [], points = [], me, lines = [], track = [], marks = [], fitKey, className = '' }) {

@@ -40,6 +40,9 @@ export async function nativeShare(text) {
 
 // Signal sonore + vibration (sans serveur, quand l'application est ouverte)
 let ctx;
+export function unlockAudio() {
+  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume?.(); } catch {}
+}
 export function alertBeep(strong = false) {
   try {
     ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();

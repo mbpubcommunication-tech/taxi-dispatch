@@ -1,0 +1,25 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
+const p = await (await b.createBrowserContext()).newPage();
+await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+await p.setRequestInterception(true);
+p.on('request', (r) => (r.url().startsWith('file:') || r.url().startsWith('data:') ? r.continue() : r.respond({ status: 404, body: '' })));
+p.on('dialog', (d) => d.accept());
+p.on('pageerror', (e) => console.log('ERR', e.message));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const txt = () => p.evaluate(() => document.body.innerText);
+const until = async (t, ms = 30000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if ((await txt()).includes(t)) return; await sleep(300); } throw new Error('timeout ' + t); };
+const click = (t) => p.evaluate((t) => [...document.querySelectorAll('button')].find((b) => b.innerText.trim().startsWith(t) && !b.disabled).click(), t);
+await p.goto('file:///mnt/user-data/outputs/dispatch-chauffeur-test.html');
+await until('Hors ligne'); await p.screenshot({ path: '/tmp/c1.png' });
+await click('Hors ligne');
+await until("J'accepte la course"); await p.screenshot({ path: '/tmp/c2.png' });
+await click("J'accepte la course");
+await until('Je pars chercher le client'); await sleep(1500); await p.screenshot({ path: '/tmp/c3.png' });
+await click('Je pars chercher le client');
+await until('Je suis arrivé'); await sleep(300);
+for (let i = 0; i < 40; i++) { const t = await txt(); const m = t.match(/(\d+) m\b|Jusqu'au client/); await sleep(1000); if (/0 min|1 min · \d+ m/.test(t) && i > 5) break; }
+await click('Je suis arrivé'); await until('Client à bord', 10000);
+await click('Client à bord'); await until('Client déposé', 10000); await sleep(1500); await p.screenshot({ path: '/tmp/c4.png' });
+console.log('ok parcours');
+await b.close();
