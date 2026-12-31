@@ -23,9 +23,10 @@ function Fit({ points, fitKey }) {
 }
 
 /** drivers [{uid,name,lat,lng,kind,label}], points [{lat,lng,kind}], lines [{from,to,color}], track [{lat,lng}], marks [{lat,lng,warn,label}] */
-// Fond de carte : OpenStreetMap ; si ses serveurs refusent (fichier ouvert en local, sans adresse de site), fond CARTO
+// Fond de carte : OpenStreetMap sur le site en ligne ; Esri pour la démo et les fichiers ouverts en local
+// (OpenStreetMap et CARTO refusent les pages qui ne viennent pas d'un site internet)
 const OSM = { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' };
-const CARTO = { url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', subdomains: 'abcd', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>' };
+const CARTO = { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', attribution: 'Fond de carte &copy; Esri, HERE, Garmin, &copy; contributeurs OpenStreetMap' };
 let useCarto = !!import.meta.env.VITE_DEMO || (typeof location !== 'undefined' && !/^https?:$/.test(location.protocol));
 
 export default function LiveMap({ drivers = [], points = [], me, lines = [], track = [], marks = [], fitKey, className = '' }) {
@@ -35,7 +36,7 @@ export default function LiveMap({ drivers = [], points = [], me, lines = [], tra
   return (
     <MapContainer className={`live-map ${className}`} center={[48.8566, 2.3522]} zoom={11} zoomControl={false} attributionControl={false}>
       <AttributionControl prefix={false} />
-      <TileLayer key={tiles.url} url={tiles.url} subdomains={tiles.subdomains || 'abc'} attribution={tiles.attribution} maxZoom={19}
+      <TileLayer key={tiles.url} url={tiles.url} subdomains="abc" attribution={tiles.attribution} maxZoom={19}
         eventHandlers={{ tileerror: () => { if (!carto) { useCarto = true; setCarto(true); } } }} />
       <Fit points={fitPoints} fitKey={fitKey ?? fitPoints.length} />
       {lines.map((l, i) => (
