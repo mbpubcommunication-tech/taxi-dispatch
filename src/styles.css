@@ -219,12 +219,14 @@ textarea { min-height: 70px; }
 @keyframes up { from { transform: translateY(24px); opacity: 0; } }
 
 /* Animation d'ouverture : vidéo du taxi sur le rouge de l'application, puis le nom */
-.splash { position: fixed; inset: 0; z-index: 9000; background: #fe3f22; overflow: hidden; display: grid; place-items: center; transition: opacity .45s ease; }
+.splash { position: fixed; inset: 0; z-index: 9000; background: rgb(252, 60, 32); overflow: hidden; display: grid; place-items: center; transition: opacity .45s ease; }
 .splash.out { opacity: 0; }
-.sp-video { width: 100%; max-width: 1100px; max-height: 100%; object-fit: contain; -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 70%, transparent 100%); }
+.sp-video { opacity: 0; transition: opacity .2s; background: transparent; pointer-events: none; width: 100%; max-width: 1100px; max-height: 100%; object-fit: contain; -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 70%, transparent 100%); }
 @media (max-width: 700px) { .sp-video { width: 165%; max-width: none; } }
 .sp-name, .sp-tag { position: absolute; left: 0; right: 0; text-align: center; opacity: 0; transform: translateY(18px); transition: opacity .5s ease, transform .5s ease; }
 .sp-name { bottom: 24%; font-family: 'Inter Tight', sans-serif; font-weight: 800; letter-spacing: -0.06em; font-size: clamp(46px, 13vw, 96px); color: #111316; line-height: 1; }
 .sp-name span { color: #fff; }
 .sp-tag { bottom: calc(24% - 34px); font-weight: 600; color: rgba(17,19,22,.7); }
 .splash.end .sp-name, .splash.end .sp-tag { opacity: 1; transform: none; }
+.sp-video.on { opacity: 1; }
+.sp-video::-webkit-media-controls, .sp-video::-webkit-media-controls-start-playback-button, .sp-video::-webkit-media-controls-overlay-play-button { display: none !important; -webkit-appearance: none; }

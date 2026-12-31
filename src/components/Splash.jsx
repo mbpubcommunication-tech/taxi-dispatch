@@ -14,6 +14,8 @@ export default function Splash() {
     return !navigator.webdriver;
   });
   const [end, setEnd] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [bg, setBg] = useState(null);
   const [out, setOut] = useState(false);
   const v = useRef(null);
   useEffect(() => {
@@ -23,6 +25,17 @@ export default function Splash() {
     return () => clearTimeout(safety);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [show]);
+  // Fond de l'écran = couleur exacte du fond de la vidéo, lue sur l'image décodée (les téléphones ne rendent pas tous les couleurs vidéo pareil)
+  function onPlaying() {
+    setPlaying(true);
+    try {
+      const c = document.createElement('canvas'); c.width = 8; c.height = 8;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(v.current, 0, 0, 8, 8);
+      const d = x.getImageData(0, 0, 1, 1).data;
+      if (d[3] > 0) setBg(`rgb(${d[0]}, ${d[1]}, ${d[2]})`);
+    } catch {}
+  }
   function finish() {
     setEnd(true);
     setTimeout(() => setOut(true), 1100);
@@ -30,8 +43,12 @@ export default function Splash() {
   }
   if (!show) return null;
   return (
-    <div className={`splash ${out ? 'out' : ''} ${end ? 'end' : ''}`} onClick={() => setShow(false)} aria-hidden="true">
-      <video ref={v} className="sp-video" src={intro} muted playsInline autoPlay preload="auto" onEnded={finish} onError={finish} />
+    <div className={`splash ${out ? 'out' : ''} ${end ? 'end' : ''}`} style={bg ? { background: bg } : undefined} onClick={() => setShow(false)} aria-hidden="true">
+      <video
+        ref={v} className={`sp-video ${playing ? 'on' : ''}`} src={intro} muted playsInline autoPlay preload="auto" disablePictureInPicture disableRemotePlayback
+        controls={false} poster="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="
+        onPlaying={onPlaying} onEnded={finish} onError={finish}
+      />
       <div className="sp-name">dispatcher<span>.</span></div>
       <div className="sp-tag">Taxi &amp; VTC</div>
     </div>

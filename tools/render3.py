@@ -20,15 +20,20 @@ refmask = np.load('/tmp/reflogo_mask.npy').astype(np.uint8) * 255
 refmask = cv2.dilate(refmask, np.ones((7, 7), np.uint8))
 # sticker in ref coordinates (4x supersampled)
 SS = 4
-FONT = ImageFont.truetype('/home/claude/dispatch/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff', 40 * SS)
-rw, rh = int((RECT[1, 0] - RECT[0, 0]) * SS), int((RECT[2, 1] - RECT[1, 1]) * SS)
+# sticker placed exactly where the original logo was: text starts at x=530, baseline y=301, ends at x=770 (ref frame 58)
+SX0, SY0, SX1, SY1 = 520, 228, 782, 322
+rw, rh = (SX1 - SX0) * SS, (SY1 - SY0) * SS
+probe = ImageFont.truetype('/home/claude/dispatch/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff', 100)
+dd = ImageDraw.Draw(Image.new('RGBA', (10, 10)))
+fsize = int(100 * (240 * SS) / (dd.textlength('dispatcher', font=probe) + dd.textlength('.', font=probe)))
+FONT = ImageFont.truetype('/home/claude/dispatch/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff', fsize)
 st = Image.new('RGBA', (rw, rh), (0, 0, 0, 0)); d = ImageDraw.Draw(st)
-w1 = d.textlength('dispatcher', font=FONT); w2 = d.textlength('.', font=FONT)
-bb = d.textbbox((0, 0), 'dispatcher', font=FONT); th = bb[3] - bb[1]
-x0 = (rw - (w1 + w2)) / 2; y0 = (rh - th) / 2 - bb[1]
-d.text((x0, y0), 'dispatcher', font=FONT, fill=(255, 255, 255, 255)); d.text((x0 + w1, y0), '.', font=FONT, fill=(255, 61, 31, 255))
-STK = np.array(st)  # RGBA
-T = np.array([[1 / SS, 0, RECT[0, 0]], [0, 1 / SS, RECT[0, 1]], [0, 0, 1]], np.float64)
+w1 = d.textlength('dispatcher', font=FONT)
+bx, by = (530 - SX0) * SS, (301 - SY0) * SS
+d.text((bx, by), 'dispatcher', font=FONT, fill=(255, 255, 255, 255), anchor='ls')
+d.text((bx + w1, by), '.', font=FONT, fill=(255, 61, 31, 255), anchor='ls')
+STK = np.array(st)
+T = np.array([[1 / SS, 0, SX0], [0, 1 / SS, SY0], [0, 0, 1]], np.float64)
 FONTP = ImageFont.truetype('/home/claude/dispatch/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff', 200)
 def plate_text(h):
     d = ImageDraw.Draw(Image.new('RGBA', (10, 10))); w = d.textlength('dispatcher', font=FONTP)
