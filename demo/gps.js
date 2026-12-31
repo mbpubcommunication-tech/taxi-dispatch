@@ -13,7 +13,7 @@ function step() {
   const r = Object.values(rides).find((x) => x.assignedTo === DEMO_DRIVER.uid && ACTIVE.includes(x.status));
   if (r) {
     const t = r.status === 'onboard' ? r.dropoff : r.pickup;
-    const d = km(pos, t), s = 0.35; // 350 m toutes les 2 s : la démo va vite
+    const d = km(pos, t), s = Math.max(0.35, d / 5); // démo accélérée : arrivée en ~20-30 s
     pos = d <= s ? { lat: t.lat, lng: t.lng } : { lat: pos.lat + (t.lat - pos.lat) * (s / d), lng: pos.lng + (t.lng - pos.lng) * (s / d) };
     localStorage.setItem(KEY, JSON.stringify(pos));
   }
