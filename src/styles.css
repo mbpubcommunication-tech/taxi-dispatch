@@ -222,7 +222,7 @@ textarea { min-height: 70px; }
    au loin il traverse de droite à gauche → il revient vers nous et se gare → le nom apparaît */
 .splash { position: fixed; inset: 0; z-index: 9000; background: #ff3d1f; overflow: hidden; transition: opacity .4s ease; }
 .splash.out { opacity: 0; }
-.sp-car { position: absolute; left: 50%; top: 46%; width: min(72vw, 540px); opacity: 0; will-change: transform; }
+.sp-car { position: absolute; left: 50%; top: 45%; width: min(92vw, 560px); opacity: 0; will-change: transform; }
 .sp-car img { width: 100%; display: block; position: relative; }
 .sp-shadow { position: absolute; left: 4%; right: 2%; bottom: -3%; height: 16%; border-radius: 50%; background: radial-gradient(closest-side, rgba(70,0,0,.55), rgba(70,0,0,0)); }
 .sp-a { animation: sp-a 6s both; }
@@ -243,7 +243,8 @@ textarea { min-height: 70px; }
   70%       { opacity: 1; transform: translate(calc(-50% - 58vw), -95%) scale(.13); }
   70.1%, 100% { opacity: 0; transform: translate(calc(-50% - 58vw), -95%) scale(.13); }
 }
-.sp-name { position: absolute; left: 0; right: 0; bottom: 15%; text-align: center; font-family: 'Inter Tight', sans-serif; font-weight: 800; letter-spacing: -0.06em; font-size: clamp(46px, 13vw, 96px); color: #111316; line-height: 1; animation: sp-name 6s ease both; }
+.sp-name { position: absolute; left: 0; right: 0; bottom: 26%; text-align: center; font-family: 'Inter Tight', sans-serif; font-weight: 800; letter-spacing: -0.06em; font-size: clamp(46px, 13vw, 96px); color: #111316; line-height: 1; animation: sp-name 6s ease both; }
 .sp-name span { color: #fff; }
-.sp-tag { position: absolute; left: 0; right: 0; bottom: calc(15% - 34px); text-align: center; font-weight: 600; color: rgba(17,19,22,.7); animation: sp-name 6s ease both; }
+.sp-tag { position: absolute; left: 0; right: 0; bottom: calc(26% - 34px); text-align: center; font-weight: 600; color: rgba(17,19,22,.7); animation: sp-name 6s ease both; }
 @keyframes sp-name { 0%, 88% { opacity: 0; transform: translateY(20px); } 96%, 100% { opacity: 1; transform: none; } }
+@media (max-width: 700px) and (min-aspect-ratio: 1/10) { .sp-name { bottom: 30%; } .sp-tag { bottom: calc(30% - 34px); } }
