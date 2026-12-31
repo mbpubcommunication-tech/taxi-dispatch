@@ -68,7 +68,7 @@ function Hero({ sub }) {
     <div className="auth-hero">
       <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 500 }}><span>Plateforme de dispatch</span><span>Taxi &amp; VTC</span></div>
       <div>
-        <h1>dispatch<span className="dot">.</span></h1>
+        <h1>dispatcher<span className="dot">.</span></h1>
         <p style={{ marginTop: 18 }}>{sub || 'Chaque course au chauffeur vraiment le plus proche, vérifié par GPS.'}</p>
       </div>
       <div className="foot mut small">Une idée de <b style={{ color: 'var(--ink)' }}>digibaf@cherif</b></div>

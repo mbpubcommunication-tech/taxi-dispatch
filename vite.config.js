@@ -20,7 +20,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'dispatch.', short_name: 'dispatch.', lang: 'fr',
+        name: 'dispatcher.', short_name: 'dispatcher.', lang: 'fr',
         description: 'Dispatch de courses pour groupes de chauffeurs taxi et VTC',
         theme_color: '#f1f3f5', background_color: '#f1f3f5', display: 'standalone', orientation: 'portrait',
         start_url: base, scope: base,
@@ -30,7 +30,7 @@ export default defineConfig({
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ]
       },
-      workbox: { navigateFallback: 'index.html', navigateFallbackDenylist: [/\/demo\//], globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], runtimeCaching: [] }
+      workbox: { navigateFallback: 'index.html', navigateFallbackDenylist: [/\/demo\//], globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'], runtimeCaching: [] }
     })
   ]
 });

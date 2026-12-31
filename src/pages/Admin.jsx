@@ -99,7 +99,7 @@ export default function Admin({ s, route }) {
   return (
     <div className="admin">
       <header className="topbar">
-        <span className="wm">dispatch<span className="dot">.</span></span>
+        <span className="wm">dispatcher<span className="dot">.</span></span>
         <span className="org grow">{s.orgName}</span>
         <span className="pill hide-m">{online} en ligne</span>
         {s.isSuper && <a className="btn sm hide-m" href="#/super">Licences</a>}

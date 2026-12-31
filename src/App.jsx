@@ -9,7 +9,7 @@ import Driver from './pages/Driver';
 function Screen({ title, children, user }) {
   return (
     <div className="auth">
-      <div className="auth-hero"><div /><div><h1>dispatch<span className="dot">.</span></h1></div><div /></div>
+      <div className="auth-hero"><div /><div><h1>dispatcher<span className="dot">.</span></h1></div><div /></div>
       <div className="auth-side">
         <div className="auth-card form">
           <h2>{title}</h2>

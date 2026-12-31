@@ -55,7 +55,7 @@ function useGps(org, uid, on, trackRide) {
           }
         }
       },
-      (code) => setErr(code === 'denied' ? (nativeGps ? 'Autorisez la localisation « Toujours » pour dispatch. dans les réglages.' : 'Autorisez la localisation pour ce site dans les réglages du téléphone.') : 'Position GPS indisponible, réessai…')
+      (code) => setErr(code === 'denied' ? (nativeGps ? 'Autorisez la localisation « Toujours » pour dispatcher. dans les réglages.' : 'Autorisez la localisation pour ce site dans les réglages du téléphone.') : 'Position GPS indisponible, réessai…')
     );
   }, [on, org, uid]);
 
@@ -238,7 +238,7 @@ export default function Driver({ s, route }) {
   return (
     <div className="driver">
       <header className="topbar">
-        <span className="wm">dispatch<span className="dot">.</span></span>
+        <span className="wm">dispatcher<span className="dot">.</span></span>
         <span className="org grow">{s.orgName}</span>
         <button className={`toggle ${online ? 'on' : ''}`} onClick={toggle} aria-pressed={online}>
           <span className="k" />{online ? 'En ligne' : 'Hors ligne'}

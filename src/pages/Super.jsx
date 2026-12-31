@@ -41,13 +41,13 @@ export default function Super({ user, superUid }) {
 
   const lic = Object.entries(licenses || {}).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
   const orgList = Object.entries(orgs || {}).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
-  const msg = (code) => `Bonjour ! Voici votre accès à dispatch. :\n1) Ouvrez ${appUrl()}#/creer\n2) Créez votre compte avec le code de licence : ${code}\nVotre espace est privé : vos chauffeurs et vos courses ne sont visibles que par vous.`;
+  const msg = (code) => `Bonjour ! Voici votre accès à dispatcher. :\n1) Ouvrez ${appUrl()}#/creer\n2) Créez votre compte avec le code de licence : ${code}\nVotre espace est privé : vos chauffeurs et vos courses ne sont visibles que par vous.`;
   const copy = async (code) => { if (await copyText(msg(code))) { setCopied(code); setTimeout(() => setCopied(''), 2000); } };
 
   return (
     <div style={{ minHeight: '100%' }}>
       <header className="topbar">
-        <span className="wm">dispatch<span className="dot">.</span></span>
+        <span className="wm">dispatcher<span className="dot">.</span></span>
         <span className="org grow">Propriétaire · {user.email}</span>
         <button className="btn sm" onClick={() => go('/')}>Mon espace</button>
         <button className="btn sm ghost" onClick={() => signOut(auth)}>Quitter</button>

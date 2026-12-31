@@ -11,6 +11,7 @@ import 'leaflet/dist/leaflet.css';
 import './styles.css';
 import App from './App';
 import { ConfirmHost } from './components/Confirm';
+import Splash from './components/Splash';
 
 class ErrorBoundary extends React.Component {
   state = { err: null };
@@ -27,4 +28,4 @@ class ErrorBoundary extends React.Component {
   }
 }
 
-createRoot(document.getElementById('root')).render(<ErrorBoundary><App /><ConfirmHost /></ErrorBoundary>);
+createRoot(document.getElementById('root')).render(<ErrorBoundary><App /><ConfirmHost /><Splash /></ErrorBoundary>);

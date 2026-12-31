@@ -27,7 +27,7 @@ export function Drivers({ org, orgName, members, presence, busy, rides, now }) {
   const approve = (uid, v) => run(() => update(ref(db, P(org, 'members', uid)), { approved: v }));
   const removeDriver = async (uid, name) => (await ask({ title: `Retirer ${name} de votre équipe ?`, text: 'Il ne verra plus vos courses.', ok: 'Retirer' })) &&
     run(() => update(ref(db), { [P(org, 'members', uid)]: null, [P(org, 'presence', uid)]: null, [`userOrg/${uid}`]: null }));
-  const msg = `Rejoignez les chauffeurs de ${orgName} sur dispatch. :\n${inviteLink(org)}\nCréez votre compte, je le valide ensuite.`;
+  const msg = `Rejoignez les chauffeurs de ${orgName} sur dispatcher. :\n${inviteLink(org)}\nCréez votre compte, je le valide ensuite.`;
 
   return (
     <div className="pad">

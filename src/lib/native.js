@@ -22,7 +22,7 @@ export function watchPosition(onPos, onErr) {
   }
   let id = null, stopped = false;
   BackgroundGeolocation.addWatcher(
-    { backgroundTitle: 'dispatch. en service', backgroundMessage: 'Votre position est partagée avec votre dispatcheur.', requestPermissions: true, stale: false, distanceFilter: 20 },
+    { backgroundTitle: 'dispatcher. en service', backgroundMessage: 'Votre position est partagée avec votre dispatcheur.', requestPermissions: true, stale: false, distanceFilter: 20 },
     (loc, err) => {
       if (err) { onErr(err.code === 'NOT_AUTHORIZED' ? 'denied' : 'unavailable'); return; }
       if (loc) onPos({ lat: loc.latitude, lng: loc.longitude, accuracy: loc.accuracy, heading: loc.bearing, speed: loc.speed });
