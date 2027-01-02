@@ -3,7 +3,9 @@ const USERS = 'dispatchDemoUsers_v1', KEY = 'dispatchDemoSession';
 const listeners = new Set();
 const auth = { currentUser: JSON.parse(sessionStorage.getItem(KEY) || 'null') };
 // Fichier de test chauffeur : connecté directement comme « Chauffeur Démo »
-if (import.meta.env.VITE_DEMO_ROLE === 'driver' && !auth.currentUser) auth.currentUser = { uid: DEMO_DRIVER.uid, email: DEMO_DRIVER.email };
+const wanted = (() => { try { return new URLSearchParams(location.search).get('qui'); } catch { return null; } })();
+if (wanted === 'dispatcheur') auth.currentUser = { uid: DEMO_ADMIN.uid, email: DEMO_ADMIN.email };
+else if (wanted === 'chauffeur' || (import.meta.env.VITE_DEMO_ROLE === 'driver' && !auth.currentUser)) auth.currentUser = { uid: DEMO_DRIVER.uid, email: DEMO_DRIVER.email };
 const users = () => {
   let u = null; try { u = JSON.parse(localStorage.getItem(USERS) || 'null'); } catch {}
   if (!u) {
